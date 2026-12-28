@@ -21,14 +21,19 @@ public static class ResultExtensions
 
     public static IResult ToProblem(this Error error)
     {
-        var body = new { code = error.Code, message = error.Message };
+        var extensions = new Dictionary<string, object?> { ["code"] = error.Code };
 
-        return error.Type switch
+        if (error.FieldErrors is not null)
+            return Results.ValidationProblem(error.FieldErrors, detail: error.Message, extensions: extensions);
+
+        var statusCode = error.Type switch
         {
-            ErrorType.Validation => Results.BadRequest(body),
-            ErrorType.NotFound => Results.NotFound(body),
-            ErrorType.Conflict => Results.Conflict(body),
-            _ => Results.Json(body, statusCode: StatusCodes.Status500InternalServerError)
+            ErrorType.Validation => StatusCodes.Status400BadRequest,
+            ErrorType.NotFound => StatusCodes.Status404NotFound,
+            ErrorType.Conflict => StatusCodes.Status409Conflict,
+            _ => StatusCodes.Status500InternalServerError
         };
+
+        return Results.Problem(detail: error.Message, statusCode: statusCode, extensions: extensions);
     }
 }

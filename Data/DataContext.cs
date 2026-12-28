@@ -34,10 +34,8 @@ public sealed class DataContext(DbContextOptions<DataContext> options) : DbConte
 
             day.Property(d => d.Version).IsRowVersion();
 
-            // ერთ ექიმს ერთ თარიღზე ერთი მიღების დღე აქვს
             day.HasIndex(d => new { d.DoctorId, d.Date }).IsUnique();
 
-            // aggregate-ის გარეთ: მომსახურება და ექიმი — Restrict
             day.HasOne<MedicalService>().WithMany()
                 .HasForeignKey(d => d.MedicalServiceId)
                 .OnDelete(DeleteBehavior.Restrict);
@@ -46,7 +44,6 @@ public sealed class DataContext(DbContextOptions<DataContext> options) : DbConte
                 .HasForeignKey(d => d.DoctorId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // aggregate-ის შიგნით: დღე იშლება → ჩაწერებიც — Cascade
             day.HasMany(d => d.Appointments).WithOne()
                 .HasForeignKey(a => a.DoctorDayId)
                 .OnDelete(DeleteBehavior.Cascade);
@@ -54,7 +51,6 @@ public sealed class DataContext(DbContextOptions<DataContext> options) : DbConte
 
         modelBuilder.Entity<Appointment>(appointment =>
         {
-            // Id-ს entity თვითონ ქმნის: EF-მა ახალი ჩაწერა „არსებულად“ არ ჩათვალოს
             appointment.Property(a => a.Id).ValueGeneratedNever();
 
             appointment.HasOne<User>().WithMany()

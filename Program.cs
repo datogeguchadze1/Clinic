@@ -16,9 +16,14 @@ builder.Services.AddDbContext<DataContext>(o =>
 
 builder.Services.AddScoped<IDoctorDayRepository, DoctorDayRepository>();
 
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
 var app = builder.Build();
 
 app.UseMiddleware<RequestTimingMiddleware>();
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 app.UseMiddleware<MaintenanceMiddleware>();
 
 if (app.Environment.IsDevelopment())

@@ -55,7 +55,6 @@ public sealed class DoctorDay : Aggregate
         if (date.ToDateTime(startTime) < now)
             return Result<DoctorDay>.Failure(DoctorDayErrors.StartInPast);
 
-        // მაგ. 10:00–14:00, თითო 30 წუთი → მაქსიმუმ 8 ადგილი
         var maxCapacity = (int)((endTime - startTime).TotalMinutes / visitMinutes);
 
         if (capacity < 1 || capacity > maxCapacity)
@@ -77,7 +76,6 @@ public sealed class DoctorDay : Aggregate
 
         _appointments.Add(new Appointment(Id, patientId));
 
-        // მშობელი row-ც უნდა შეიცვალოს, თორემ Version არ შემოწმდება და ბოლო ადგილს ორი პაციენტი დაიკავებს
         MarkUpdated();
 
         return Result.Success();

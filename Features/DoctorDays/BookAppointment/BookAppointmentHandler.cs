@@ -4,7 +4,6 @@ using Clinic.Domain.Common.Time;
 using Clinic.Domain.DoctorDays;
 using Clinic.Domain.Results;
 using Clinic.Domain.Users;
-using Microsoft.EntityFrameworkCore;
 
 namespace Clinic.Features.DoctorDays.BookAppointment;
 
@@ -37,15 +36,7 @@ public sealed class BookAppointmentHandler(
             return result;
         }
 
-        try
-        {
-            await db.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException ex)
-        {
-            logger.LogWarning(ex, "მიღების დღე {DoctorDayId} ამასობაში შეიცვალა", doctorDayId);
-            return Result.Failure(DoctorDayErrors.ChangedMeanwhile);
-        }
+        await db.SaveChangesAsync();
 
         return Result.Success();
     }

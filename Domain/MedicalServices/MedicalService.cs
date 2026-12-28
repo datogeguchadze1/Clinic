@@ -49,18 +49,19 @@ public sealed class MedicalService : Aggregate
 
     private static Result Validate(string name, string? description, int durationMinutes)
     {
-        if (string.IsNullOrWhiteSpace(name))
-            return Result.Failure(MedicalServiceErrors.NameRequired);
+        var errors = new Dictionary<string, Error>();
 
-        if (name.Trim().Length > NameMaxLength)
-            return Result.Failure(MedicalServiceErrors.NameTooLong);
+        if (string.IsNullOrWhiteSpace(name))
+            errors["name"] = MedicalServiceErrors.NameRequired;
+        else if (name.Trim().Length > NameMaxLength)
+            errors["name"] = MedicalServiceErrors.NameTooLong;
 
         if (durationMinutes is < 5 or > 240)
-            return Result.Failure(MedicalServiceErrors.InvalidDuration);
+            errors["durationMinutes"] = MedicalServiceErrors.InvalidDuration;
 
         if (!string.IsNullOrWhiteSpace(description) && description.Length is < 6 or > 600)
-            return Result.Failure(MedicalServiceErrors.InvalidDescriptionLength);
+            errors["description"] = MedicalServiceErrors.InvalidDescriptionLength;
 
-        return Result.Success();
+        return errors.Count == 0 ? Result.Success() : Result.Failure(Error.Validation(errors));
     }
 }

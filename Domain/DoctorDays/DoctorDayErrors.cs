@@ -38,9 +38,6 @@ public static class DoctorDayErrors
     public static readonly Error Full =
         Error.Conflict("DoctorDay.Full", "ამ დღეს თავისუფალი ადგილი აღარ არის");
 
-    public static readonly Error ChangedMeanwhile =
-        Error.Conflict("DoctorDay.ChangedMeanwhile", "მიღების დღე ამასობაში შეიცვალა, სცადე თავიდან");
-
     public static readonly Error NotFound =
         Error.NotFound("DoctorDay.NotFound", "მიღების დღე ვერ მოიძებნა");
 }
